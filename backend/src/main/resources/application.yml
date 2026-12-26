@@ -1,0 +1,81 @@
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+    include-binding-errors: always
+
+spring:
+  application:
+    name: clearledger-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP:clearledger-event-processor}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+
+clearledger:
+  jwt:
+    # Override JWT_SECRET in production with a strong Base64-encoded 256-bit secret.
+    secret: ${JWT_SECRET:Q2xlYXJMZWRnZXJEZW1vU2VjcmV0S2V5Rm9yTG9jYWxEZXZlbG9wbWVudDIwMjYhIQ==}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174,http://127.0.0.1:5173,http://127.0.0.1:5174,http://localhost:3000}
+  kafka:
+    enabled: ${KAFKA_ENABLED:false}
+    topic:
+      payment-events: ${KAFKA_TOPIC_PAYMENT_EVENTS:clearledger.payment.events}
+      reconciliation-events: ${KAFKA_TOPIC_RECONCILIATION_EVENTS:clearledger.reconciliation.events}
+      dlt: ${KAFKA_TOPIC_DLT:clearledger.payment.events.dlt}
+    outbox:
+      poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:2000}
+      batch-size: 50
+      max-retries: 5
+  seed:
+    enabled: ${DEMO_SEED_ENABLED:true}
+  payments:
+    review-threshold-amount: ${PAYMENT_REVIEW_THRESHOLD:500000.00}
+    default-currency: INR

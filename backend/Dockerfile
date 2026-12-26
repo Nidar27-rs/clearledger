@@ -1,0 +1,16 @@
+FROM maven:3.9.9-eclipse-temurin-17 AS build
+WORKDIR /app
+COPY pom.xml .
+RUN mvn dependency:go-offline -B
+COPY src ./src
+RUN mvn package -DskipTests -B
+
+FROM eclipse-temurin:17-jre-alpine
+WORKDIR /app
+RUN addgroup -S clearledger && adduser -S clearledger -G clearledger
+COPY --from=build /app/target/clearledger-backend-1.0.0.jar app.jar
+USER clearledger
+EXPOSE 8080
+HEALTHCHECK --interval=20s --timeout=5s --start-period=45s --retries=5 \
+  CMD wget -qO- http://localhost:8080/actuator/health || exit 1
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

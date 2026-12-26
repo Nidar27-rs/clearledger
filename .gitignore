@@ -1,0 +1,59 @@
+# Dependencies
+node_modules/
+target/
+.m2/
+.venv/
+venv/
+
+# Build outputs & caches
+dist/
+build/
+coverage/
+*.jar
+*.war
+*.class
+*.tsbuildinfo
+__pycache__/
+*.py[cod]
+
+# Local databases & runtime data
+backend/data/
+*.mv.db
+*.trace.db
+*.h2.db
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs & temporary files
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+tmp/
+temp/
+*.tmp
+*.swp
+*.swo
+*~
+
+# Environment & secret files
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+*.p12
+*.jks
+secrets/
+
+# IDE & OS files
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
